@@ -1,5 +1,7 @@
 package com.foliopulse.android.data.core
 
+import com.foliopulse.android.platform.security.SecretVault
+import com.foliopulse.android.platform.security.SecretVaultException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +64,11 @@ class UniFFIFolioCoreGateway(
             throw cancelled
         } catch (ffiError: FolioPulseException) {
             throw ffiError.toCoreException()
+        } catch (vaultError: SecretVaultException) {
+            throw FolioCoreException.Storage(
+                detail = vaultError.message ?: "AndroidKeyStore secret vault error",
+                cause = vaultError,
+            )
         } catch (coreError: FolioCoreException) {
             throw coreError
         }
@@ -175,6 +182,28 @@ class UniFFIFolioCoreGateway(
             ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         ): UniFFIFolioCoreGateway = UniFFIFolioCoreGateway(
             coreFactory = { FolioPulseCore.open(dbPath, keyStorageDir) },
+            ioDispatcher = ioDispatcher,
+        )
+
+        /**
+         * Opens the Rust core with a hardware-backed 32-byte envelope key from [secretVault],
+         * sealing the Ed25519 private key and optional API keys at rest in SQLite.
+         * Zeroes the transient JVM copy of the DEK immediately after FFI initialization.
+         */
+        fun openSealed(
+            dbPath: String,
+            keyStorageDir: String,
+            secretVault: SecretVault,
+            ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        ): UniFFIFolioCoreGateway = UniFFIFolioCoreGateway(
+            coreFactory = {
+                val dek = secretVault.getOrCreateDatabaseKey()
+                try {
+                    FolioPulseCore.openWithSecretKey(dbPath, keyStorageDir, dek)
+                } finally {
+                    dek.fill(0)
+                }
+            },
             ioDispatcher = ioDispatcher,
         )
     }

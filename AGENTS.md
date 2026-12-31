@@ -7,7 +7,11 @@ Native Android companion app (**Kotlin + Jetpack Compose + Material 3**) for the
 - `app/src/main/java/uniffi/folio_pulse_uniffi/` — Generated UniFFI Kotlin bindings (`folio_pulse_uniffi.kt`, synced from `../folio-pulse`). **Do not hand-edit.**
 - `app/src/main/jniLibs/{arm64-v8a,x86_64}/` — Stripped 16 KB-aligned `libfolio_pulse_uniffi.so` artifacts synced via `scripts/sync-uniffi-bindings.sh`.
 - `app/src/main/java/com/foliopulse/android/`:
-  - `data/core/` — Segregated UniFFI gateway interfaces (`PortfolioDataSource`, `SyncDataSource`), `UniFFIFolioCoreGateway` (`Dispatchers.IO` offloading), error mapping (`FolioCoreException`), and coroutine repositories (`PortfolioRepository`, `SyncRepository`).
+  - `data/core/` — Segregated UniFFI gateway interfaces (`PortfolioDataSource`, `SyncDataSource`), `UniFFIFolioCoreGateway` (`Dispatchers.IO` offloading + KeyStore-sealed `openSealed`), error mapping (`FolioCoreException`), and coroutine repositories (`PortfolioRepository`, `SyncRepository`).
+  - `platform/network/` — `WifiLanGuard`, `AndroidWifiLanGuard` (`ConnectivityManager` + `TRANSPORT_WIFI`), and pure `LanIpFilter`.
+  - `platform/mdns/` — `LanDiscoveryService`, `AndroidNsdLanDiscovery` (`NsdManager` browse + advertise + `MulticastLock`), and pure `MdnsRecordParser`.
+  - `platform/qr/` — `QrPairingParser`, offline `ZxingQrDecoder` (`com.google.zxing:core`), and reusable CameraX `QrScannerView`.
+  - `platform/security/` — `SecretVault`, `KeyWrapper`, `AndroidKeyStoreKeyWrapper` (hardware-backed AES-256-GCM), and `FileBackedSecretVault`.
   - `di/` — Explicit manual dependency-injection container (`AppContainer`).
   - `ui/theme/` — Dark-first Material 3 financial theme aligned with Linux Desktop (`folio-pulse-desktop/src/ui/theme.rs`).
   - `ui/navigation/` — 4-destination bottom navigation definitions (`Dashboard`, `Holdings`, `Transactions`, `Sync & Settings`).

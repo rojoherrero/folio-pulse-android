@@ -787,6 +787,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_folio_pulse_uniffi_checksum_constructor_foliopulsecore_open(
     ): Int
+    external fun uniffi_folio_pulse_uniffi_checksum_constructor_foliopulsecore_open_with_secret_key(
+    ): Int
     external fun uniffi_folio_pulse_uniffi_checksum_method_ffisynceventlistener_on_event(
     ): Int
     external fun ffi_folio_pulse_uniffi_uniffi_contract_version(
@@ -816,6 +818,8 @@ internal object UniffiLib {
     external fun uniffi_folio_pulse_uniffi_fn_free_foliopulsecore(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_folio_pulse_uniffi_fn_constructor_foliopulsecore_open(`dbPath`: RustBuffer.ByValue,`keyStorageDir`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_folio_pulse_uniffi_fn_constructor_foliopulsecore_open_with_secret_key(`dbPath`: RustBuffer.ByValue,`keyStorageDir`: RustBuffer.ByValue,`secretKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
     external fun uniffi_folio_pulse_uniffi_fn_method_foliopulsecore_delete_peer(`ptr`: Long,`peerId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1014,6 +1018,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_folio_pulse_uniffi_checksum_constructor_foliopulsecore_open() and 0xFFFF) != 46635) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_folio_pulse_uniffi_checksum_constructor_foliopulsecore_open_with_secret_key() and 0xFFFF) != 35722) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_folio_pulse_uniffi_checksum_method_ffisynceventlistener_on_event() and 0xFFFF) != 47903) {
@@ -1380,6 +1387,25 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         val byteBuf = toUtf8(value)
         buf.putInt(byteBuf.limit())
         buf.put(byteBuf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
+    override fun read(buf: ByteBuffer): ByteArray {
+        val len = buf.getInt()
+        val byteArr = ByteArray(len)
+        buf.get(byteArr)
+        return byteArr
+    }
+    override fun allocationSize(value: ByteArray): ULong {
+        return 4UL + value.size.toULong()
+    }
+    override fun write(value: ByteArray, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        buf.put(value)
     }
 }
 
@@ -1986,6 +2012,26 @@ open class FolioPulseCore: Disposable, AutoCloseable, FolioPulseCoreInterface
         
         FfiConverterString.lower(`dbPath`),
         FfiConverterString.lower(`keyStorageDir`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Opens the local SQLite database using a 32-byte envelope encryption key
+     * (typically unsealed from Android KeyStore) so the Ed25519 device private key
+     * and optional market-data API keys are sealed with AES-256-GCM at rest.
+     */
+    @Throws(FolioPulseException::class) fun `openWithSecretKey`(`dbPath`: kotlin.String, `keyStorageDir`: kotlin.String, `secretKey`: kotlin.ByteArray): FolioPulseCore {
+            return FfiConverterTypeFolioPulseCore.lift(
+    uniffiRustCallWithError(FolioPulseException) { _status ->
+    UniffiLib.uniffi_folio_pulse_uniffi_fn_constructor_foliopulsecore_open_with_secret_key(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterString.lower(`keyStorageDir`),
+        FfiConverterByteArray.lower(`secretKey`),_status)
 }
     )
     }
