@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      Generated UniFFI 0.33 Kotlin bindings check `Class.forName("java.lang.ref.Cleaner")`
+      at runtime and fall back to `UniffiJnaCleaner()` on Android < API 33.
+      Never edit generated bindings directly; scope suppression strictly to this file.
+    -->
+    <issue id="NewApi">
+        <ignore path="**/uniffi/folio_pulse_uniffi/folio_pulse_uniffi.kt" />
+    </issue>
+</lint>
