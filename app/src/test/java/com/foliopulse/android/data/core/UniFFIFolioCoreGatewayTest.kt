@@ -1,5 +1,6 @@
 package com.foliopulse.android.data.core
 
+import com.foliopulse.android.platform.security.SecretVaultException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -105,6 +106,20 @@ class UniFFIFolioCoreGatewayTest {
             fail("Expected FolioCoreException.Internal after close")
         } catch (err: FolioCoreException.Internal) {
             assertTrue(err.message.orEmpty().contains("closed"))
+        }
+    }
+
+    @Test
+    fun secretVaultFailureMapsToStorageException() = runTest {
+        val gateway = UniFFIFolioCoreGateway(
+            coreFactory = { throw SecretVaultException("keystore invalidated") },
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+        )
+        try {
+            gateway.getSyncStatus()
+            fail("Expected FolioCoreException.Storage for SecretVaultException")
+        } catch (err: FolioCoreException.Storage) {
+            assertTrue(err.message.orEmpty().contains("keystore invalidated"))
         }
     }
 }

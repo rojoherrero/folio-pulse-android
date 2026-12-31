@@ -2,7 +2,16 @@
 
 All notable milestones and changes in `folio-pulse-android` are documented here.
 
-## Unreleased — Milestone 5 · 1: Project Initialization & UniFFI Integration
+## Unreleased — Milestone 5 · 2: Android Platform Adapters
+
+### Added
+- **Wi-Fi Guard (`platform/network/`)**: Added `WifiLanGuard`, `AndroidWifiLanGuard` (`ConnectivityManager` enforcing `TRANSPORT_WIFI` + split-tunnel VPN LAN IP lookup + reactive `Flow<WifiLanState>`), and pure `LanIpFilter` matching Rust's `LanPolicy::StrictLanOnly`.
+- **mDNS Discovery & Foreground Advertising (`platform/mdns/`)**: Added `LanDiscoveryService`, `AndroidNsdLanDiscovery` (`NsdManager` `_foliopulse._tcp.` browse + advertise with non-reference-counted `WifiManager.MulticastLock`, API 34+ `ServiceInfoCallback`, and serialized API 28–33 resolver queue), and `MdnsRecordParser`.
+- **100% Offline QR Scanner (`platform/qr/`)**: Added `QrPairingParser`, `ZxingQrDecoder` (`com.google.zxing:core` luminance decoding), `QrImageAnalyzer`, and reusable CameraX `QrScannerView` with runtime `CAMERA` permission gate, torch toggle, and single-shot debounced callback.
+- **Hardware-Backed Secret Storage (`platform/security/`)**: Added `SecretVault`, `KeyWrapper`, `AndroidKeyStoreKeyWrapper` (AES-256-GCM master key in `AndroidKeyStore`), and fail-closed `FileBackedSecretVault` wired into `AppContainer` → `UniFFIFolioCoreGateway.openSealed(...)` → `FolioPulseCore.openWithSecretKey(...)`.
+- **Updated UniFFI Bindings & Separated JVM Tests**: Synced updated `.so` + `folio_pulse_uniffi.kt` bindings and added unit test suites (`LanIpFilterTest`, `MdnsRecordParserTest`, `QrPairingParserAndZxingDecoderTest`, `SecretVaultTest`).
+
+## 2026-12-31 — Milestone 5 · 1: Project Initialization & UniFFI Integration
 
 ### Added
 - Initialized native Android Gradle Kotlin DSL + Version Catalog (`gradle/libs.versions.toml`) project (`com.foliopulse.android`, `minSdk = 28`, `compileSdk = 36`, Jetpack Compose + Material 3).
