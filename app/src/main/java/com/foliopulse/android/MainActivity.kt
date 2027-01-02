@@ -7,17 +7,49 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.foliopulse.android.ui.dashboard.DashboardViewModel
+import com.foliopulse.android.ui.holdings.HoldingsViewModel
+import com.foliopulse.android.ui.purchase.QuickPurchaseViewModel
 import com.foliopulse.android.ui.shell.AppShellViewModel
 import com.foliopulse.android.ui.shell.FolioPulseApp
 import com.foliopulse.android.ui.theme.FolioPulseTheme
+import com.foliopulse.android.ui.transactions.TransactionsViewModel
 
 class MainActivity : ComponentActivity() {
 
+    private val appContainer
+        get() = (application as FolioPulseApplication).container
+
     private val shellViewModel: AppShellViewModel by viewModels {
-        val container = (application as FolioPulseApplication).container
         AppShellViewModel.factory(
-            portfolioRepository = container.portfolioRepository,
-            syncRepository = container.syncRepository,
+            portfolioRepository = appContainer.portfolioRepository,
+            syncRepository = appContainer.syncRepository,
+        )
+    }
+
+    private val dashboardViewModel: DashboardViewModel by viewModels {
+        DashboardViewModel.factory(
+            portfolioRepository = appContainer.portfolioRepository,
+            syncRepository = appContainer.syncRepository,
+        )
+    }
+
+    private val holdingsViewModel: HoldingsViewModel by viewModels {
+        HoldingsViewModel.factory(
+            portfolioRepository = appContainer.portfolioRepository,
+        )
+    }
+
+    private val transactionsViewModel: TransactionsViewModel by viewModels {
+        TransactionsViewModel.factory(
+            portfolioRepository = appContainer.portfolioRepository,
+        )
+    }
+
+    private val quickPurchaseViewModel: QuickPurchaseViewModel by viewModels {
+        QuickPurchaseViewModel.factory(
+            portfolioRepository = appContainer.portfolioRepository,
+            syncRepository = appContainer.syncRepository,
         )
     }
 
@@ -29,7 +61,13 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             FolioPulseTheme {
-                FolioPulseApp(viewModel = shellViewModel)
+                FolioPulseApp(
+                    shellViewModel = shellViewModel,
+                    dashboardViewModel = dashboardViewModel,
+                    holdingsViewModel = holdingsViewModel,
+                    transactionsViewModel = transactionsViewModel,
+                    quickPurchaseViewModel = quickPurchaseViewModel,
+                )
             }
         }
     }

@@ -3,7 +3,6 @@ package com.foliopulse.android.ui.shell
 import com.foliopulse.android.ui.navigation.AppDestination
 import uniffi.folio_pulse_uniffi.FfiDashboardSnapshot
 import uniffi.folio_pulse_uniffi.FfiSyncStatus
-import java.util.Locale
 
 data class AppShellUiState(
     val isLoading: Boolean = true,
@@ -21,5 +20,3 @@ data class AppShellUiState(
     val shortDeviceId: String
         get() = syncStatus?.localDeviceId?.take(12).orEmpty()
 }
-
-fun formatEur(amount: Double): String = String.format(Locale.GERMANY, "€%,.2f", amount)
