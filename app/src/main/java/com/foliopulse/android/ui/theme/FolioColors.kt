@@ -11,6 +11,7 @@ object FolioColors {
     val BgPanel = Color(0xFF121821)
     val BgCard = Color(0xFF161D28)
     val BgElevated = Color(0xFF1E2736)
+    val BgInput = Color(0xFF0B0F14)
     val BorderSubtle = Color(0xFF2C3748)
 
     val TextPrimary = Color(0xFFEBF0F7)
@@ -22,6 +23,16 @@ object FolioColors {
     val PositiveGreen = Color(0xFF22C55E)
     val NegativeRed = Color(0xFFEF4444)
     val WarningAmber = Color(0xFFF59E0B)
+    val BitcoinOrange = Color(0xFFF7931A)
+
+    // Translucent desktop badge fills (matching holdings_table.rs, transactions.rs, dca_banner.rs)
+    val BadgeEtfBg = Color(0x2D3B82F6)
+    val BadgeEtcBg = Color(0x2DF59E0B)
+    val BadgeBtcBg = Color(0x37F7931A)
+    val BadgeBuyBg = Color(0x2822C55E)
+    val BadgeSellBg = Color(0x28EF4444)
+    val BadgeDueBg = Color(0x2DF59E0B)
+    val SelectionFill = Color(0x413B82F6)
 
     val ChartPalette: List<Color> = listOf(
         Color(0xFF3B82F6), // Blue

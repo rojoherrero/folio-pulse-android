@@ -14,8 +14,14 @@ Native Android companion app (**Kotlin + Jetpack Compose + Material 3**) for the
   - `platform/security/` — `SecretVault`, `KeyWrapper`, `AndroidKeyStoreKeyWrapper` (hardware-backed AES-256-GCM), and `FileBackedSecretVault`.
   - `di/` — Explicit manual dependency-injection container (`AppContainer`).
   - `ui/theme/` — Dark-first Material 3 financial theme aligned with Linux Desktop (`folio-pulse-desktop/src/ui/theme.rs`).
+  - `ui/common/` — EUR-only formatters matching Rust `money.rs` (`FolioFormatters`) and shared dark-card/badge composables (`FolioComponents`).
   - `ui/navigation/` — 4-destination bottom navigation definitions (`Dashboard`, `Holdings`, `Transactions`, `Sync & Settings`).
-  - `ui/shell/` — Root app shell, top bar Sync status pill, and `AppShellViewModel`.
+  - `ui/dashboard/` — Portfolio Dashboard (`DashboardScreen`, `DashboardViewModel`, `KpiCardsSection`, `DcaScheduleBanner`, interactive Canvas `PerformanceChartCard` & `AllocationDonutCard`).
+  - `ui/holdings/` — Searchable/sortable holdings list (`HoldingsScreen`, `HoldingCard`, `HoldingsViewModel`, `HoldingsFilterSort`).
+  - `ui/transactions/` — Chronological ledger with asset chip filters and `+ Buy` FAB (`TransactionsScreen`, `TransactionsViewModel`).
+  - `ui/purchase/` — Quick Purchase `ModalBottomSheet` (`QuickPurchaseSheet`, `QuickPurchaseViewModel`, `QuickPurchaseValidator`).
+  - `ui/sync/` — Sync & Settings overview screen (`SyncOverviewScreen`).
+  - `ui/shell/` — Root app shell, top bar Sync status pill, shared snackbar host, and `AppShellViewModel`.
 - `app/src/test/java/com/foliopulse/android/` — Separated JVM unit tests using LSP-compliant fake gateways (no device required).
 - `scripts/sync-uniffi-bindings.sh` — Reproducible sync (and optional rebuild) of `.so` + `.kt` UniFFI bindings from the sibling `folio-pulse` repository.
 

@@ -3,6 +3,7 @@ package com.foliopulse.android.data.core
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import uniffi.folio_pulse_uniffi.FfiAllocationMode
 import uniffi.folio_pulse_uniffi.FfiAppSettings
 import uniffi.folio_pulse_uniffi.FfiDashboardSnapshot
@@ -14,6 +15,11 @@ import uniffi.folio_pulse_uniffi.FfiTransaction
 
 /**
  * Coroutine repository managing EUR portfolio state and quick-buy mutations.
+ *
+ * Tracks the currently active [timeframe] and [allocationMode] so writes from any tab
+ * (Holdings, Transactions, Quick Purchase) refresh the Dashboard snapshot in place without
+ * resetting the user's selected chart window or allocation grouping, and increments
+ * [mutationsVersion] so the Transactions ledger reloads automatically after any buy/DCA log.
  */
 class PortfolioRepository(
     private val dataSource: PortfolioDataSource,
@@ -21,11 +27,22 @@ class PortfolioRepository(
     private val _dashboard = MutableStateFlow<FfiDashboardSnapshot?>(null)
     val dashboard: StateFlow<FfiDashboardSnapshot?> = _dashboard.asStateFlow()
 
+    private val _timeframe = MutableStateFlow(FfiTimeframe.ALL)
+    val timeframe: StateFlow<FfiTimeframe> = _timeframe.asStateFlow()
+
+    private val _allocationMode = MutableStateFlow(FfiAllocationMode.ASSET)
+    val allocationMode: StateFlow<FfiAllocationMode> = _allocationMode.asStateFlow()
+
+    private val _mutationsVersion = MutableStateFlow(0L)
+    val mutationsVersion: StateFlow<Long> = _mutationsVersion.asStateFlow()
+
     suspend fun loadDashboard(
-        timeframe: FfiTimeframe = FfiTimeframe.ALL,
-        allocationMode: FfiAllocationMode = FfiAllocationMode.ASSET,
+        timeframe: FfiTimeframe = _timeframe.value,
+        allocationMode: FfiAllocationMode = _allocationMode.value,
     ): FfiDashboardSnapshot {
         val snapshot = dataSource.getDashboardSnapshot(timeframe, allocationMode)
+        _timeframe.value = timeframe
+        _allocationMode.value = allocationMode
         _dashboard.value = snapshot
         return snapshot
     }
@@ -38,11 +55,14 @@ class PortfolioRepository(
 
     suspend fun recordPurchase(
         input: FfiRecordPurchaseInput,
-        timeframe: FfiTimeframe = FfiTimeframe.ALL,
-        allocationMode: FfiAllocationMode = FfiAllocationMode.ASSET,
+        timeframe: FfiTimeframe = _timeframe.value,
+        allocationMode: FfiAllocationMode = _allocationMode.value,
     ): FfiDashboardSnapshot {
         val updated = dataSource.recordPurchase(input, timeframe, allocationMode)
+        _timeframe.value = timeframe
+        _allocationMode.value = allocationMode
         _dashboard.value = updated
+        _mutationsVersion.update { it + 1L }
         return updated
     }
 
@@ -50,8 +70,8 @@ class PortfolioRepository(
         assetId: String,
         effectiveDateIso: String,
         amountEur: Double,
-        timeframe: FfiTimeframe = FfiTimeframe.ALL,
-        allocationMode: FfiAllocationMode = FfiAllocationMode.ASSET,
+        timeframe: FfiTimeframe = _timeframe.value,
+        allocationMode: FfiAllocationMode = _allocationMode.value,
     ): FfiDashboardSnapshot {
         val updated = dataSource.logDcaOccurrence(
             assetId = assetId,
@@ -60,16 +80,21 @@ class PortfolioRepository(
             timeframe = timeframe,
             allocationMode = allocationMode,
         )
+        _timeframe.value = timeframe
+        _allocationMode.value = allocationMode
         _dashboard.value = updated
+        _mutationsVersion.update { it + 1L }
         return updated
     }
 
     suspend fun refreshMarketData(
         force: Boolean = false,
-        timeframe: FfiTimeframe = FfiTimeframe.ALL,
-        allocationMode: FfiAllocationMode = FfiAllocationMode.ASSET,
+        timeframe: FfiTimeframe = _timeframe.value,
+        allocationMode: FfiAllocationMode = _allocationMode.value,
     ): FfiRefreshReport {
         val report = dataSource.refreshMarketData(force, timeframe, allocationMode)
+        _timeframe.value = timeframe
+        _allocationMode.value = allocationMode
         _dashboard.value = report.snapshot
         return report
     }

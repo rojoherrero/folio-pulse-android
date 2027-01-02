@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Root shell ViewModel hydrating initial portfolio and LAN sync state from the
- * shared Rust core off the main thread.
+ * shared Rust core off the main thread and observing subsequent updates reactively.
  */
 class AppShellViewModel(
     private val portfolioRepository: PortfolioRepository,
@@ -26,6 +26,20 @@ class AppShellViewModel(
     val uiState: StateFlow<AppShellUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            portfolioRepository.dashboard.collect { snapshot ->
+                if (snapshot != null) {
+                    _uiState.update { it.copy(dashboard = snapshot) }
+                }
+            }
+        }
+        viewModelScope.launch {
+            syncRepository.syncStatus.collect { status ->
+                if (status != null) {
+                    _uiState.update { it.copy(syncStatus = status) }
+                }
+            }
+        }
         refreshCoreState()
     }
 
